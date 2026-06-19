@@ -220,10 +220,8 @@ function render(){
   if(!brands.includes(brandFilter)&&brandFilter!=='Todos') brandFilter='Todos';
   const filtered=active.filter(d=>`${d.brand} ${d.model}`.toLowerCase().includes(q)&&(brandFilter==='Todos'||d.brand===brandFilter));
   const totalPaid=active.reduce((s,d)=>s+num(d.paid),0);
+  const totalCurrent=active.filter(d=>d.sell&&d.sell!=='').reduce((s,d)=>s+num(d.sell),0);
   const sold=data.filter(d=>d.sold);
-  const realProfit=sold.reduce((s,d)=>s+(num(d.sell)-num(d.paid)),0);
-  const profitColor=realProfit>=0?'#4ade80':'#f87171';
-  const profitSign=realProfit>=0?'+ ':'- ';
   const pillsHtml=['Todos',...brands].map(p=>`<div class="pill ${p===brandFilter?'on':''}" onclick="setBrand('${p.replace(/'/g,"\\'")}')">${p}</div>`).join('');
   const cardsHtml=filtered.length===0?'<div class="empty">Nenhum tênis encontrado</div>':filtered.map(d=>{
     const paidN=num(d.paid),sellN=num(d.sell),hasSell=d.sell&&d.sell!=='';
@@ -237,8 +235,7 @@ function render(){
     <div class="portfolio">
       <div class="pcard"><div class="lbl">PARES</div><div class="val">${active.length}</div></div>
       <div class="pcard"><div class="lbl">INVESTIDO</div><div class="val" style="font-size:15px">R$ ${totalPaid.toLocaleString('pt-BR')}</div></div>
-      <div class="pcard"><div class="lbl">VENDIDOS</div><div class="val">${sold.length}</div></div>
-      <div class="pcard"><div class="lbl">LUCRO REAL</div><div class="val" style="font-size:15px;color:${profitColor}">${profitSign}R$ ${Math.abs(realProfit).toLocaleString('pt-BR')}</div></div>
+      <div class="pcard"><div class="lbl">VALOR ATUAL</div><div class="val" style="font-size:14px">${totalCurrent>0?'R$ '+totalCurrent.toLocaleString('pt-BR'):'—'}</div></div>
     </div>
     <div class="grid">${cardsHtml}</div>`;
 }
@@ -495,6 +492,7 @@ function saveWishItem(id){
 }
 
 function deleteWishItem(id){
+  removeDropFromFirestore(id);
   wishlist=wishlist.filter(w=>w.id!=id);
   saveWish();pendingPhoto=null;
   document.getElementById('addMount').innerHTML='';
@@ -568,7 +566,7 @@ function showWishDetail(id){
     </div>`;
 }
 
-/* ===== FIREBASE FCM ===== */
+/* ===== FIREBASE FCM + FIRESTORE ===== */
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyCZ-3uEkchuCj70QPl9282zNddWB0bsNmk",
   authDomain: "vault-sneakers.firebaseapp.com",
@@ -581,89 +579,104 @@ const VAPID_KEY = "gbnXkoXUuA_fD4KjjlPomDZQD2BZB9aux-pKCuk5w04";
 
 let fcmToken = localStorage.getItem('fcm_token') || null;
 let notifGranted = Notification.permission === 'granted';
+let _fbMessaging = null;
+let _fbFirestore = null;
 
 async function initFirebase(){
+  if(_fbFirestore) return true;
   try {
-    const {initializeApp} = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js');
+    const {initializeApp, getApps} = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js');
     const {getMessaging, getToken, onMessage} = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging.js');
-
-    const app = initializeApp(FIREBASE_CONFIG);
-    const messaging = getMessaging(app);
-
-    // Handle foreground messages
-    onMessage(messaging, payload => {
+    const {getFirestore, doc, setDoc, deleteDoc} = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
+    const app = getApps().length ? getApps()[0] : initializeApp(FIREBASE_CONFIG);
+    _fbMessaging = {inst: getMessaging(app), getToken, onMessage};
+    _fbFirestore = {inst: getFirestore(app), doc, setDoc, deleteDoc};
+    _fbMessaging.onMessage(_fbMessaging.inst, payload => {
       const {title, body} = payload.notification || {};
-      if(title && Notification.permission === 'granted'){
-        new Notification(title, {body, icon:'icon-192.png'});
-      }
+      if(title) new Notification(title, {body, icon:'icon-192.png'});
     });
+    return true;
+  } catch(e){ console.warn('Firebase init:', e); return false; }
+}
 
-    return {messaging, getToken};
-  } catch(e) {
-    console.warn('Firebase init failed:', e);
-    return null;
-  }
+async function getFCMToken(){
+  const sw = await navigator.serviceWorker.ready;
+  return _fbMessaging.getToken(_fbMessaging.inst, {vapidKey: VAPID_KEY, serviceWorkerRegistration: sw});
 }
 
 async function requestNotifPermission(){
-  const permission = await Notification.requestPermission();
-  notifGranted = permission === 'granted';
-  if(!notifGranted) return;
-
-  const fb = await initFirebase();
-  if(!fb) return;
-
+  const p = await Notification.requestPermission();
+  notifGranted = p === 'granted';
+  if(!notifGranted){ alert('Permissão negada. Ative nas configurações do navegador.'); return; }
+  const ok = await initFirebase();
+  if(!ok) return;
   try {
-    const sw = await navigator.serviceWorker.ready;
-    const token = await fb.getToken(fb.messaging, {
-      vapidKey: VAPID_KEY,
-      serviceWorkerRegistration: sw
-    });
+    const token = await getFCMToken();
     if(token){
       fcmToken = token;
       localStorage.setItem('fcm_token', token);
-      scheduleDropNotifications();
+      await scheduleDropNotifications();
       new Notification('Vault 🔔', {body:'Notificações de drop ativadas!', icon:'icon-192.png'});
+      renderWishlist();
     }
-  } catch(e) {
-    console.warn('FCM token error:', e);
+  } catch(e){ console.warn('FCM token:', e); }
+}
+
+async function scheduleDropNotifications(){
+  if(!fcmToken) return;
+  const ok = await initFirebase();
+  if(!ok) return;
+  const {inst, doc, setDoc} = _fbFirestore;
+  const {doc: fsDoc, setDoc: fsSet} = _fbFirestore;
+  const db = inst;
+  const now = Date.now();
+  for(const w of wishlist){
+    if(!w.dropDate) continue;
+    const dropTs = new Date(`${w.dropDate}T${w.dropTime||'10:00'}:00`).getTime();
+    if(dropTs <= now) continue;
+    try {
+      await _fbFirestore.setDoc(
+        _fbFirestore.doc(db, 'drops', `${fcmToken}_${w.id}`),
+        {
+          fcmToken,
+          model: w.model,
+          brand: w.brand,
+          retail: fmt(w.retail) || '—',
+          dropTime: w.dropTime || '10:00',
+          dropTs,
+          notified24: false,
+          notifiedNow: false
+        }
+      );
+    } catch(e){ console.warn('Firestore write:', e); }
   }
 }
 
-// Store scheduled drops in SW via postMessage so it can show them even when app is closed
-function scheduleDropNotifications(){
-  if(!('serviceWorker' in navigator)) return;
-  navigator.serviceWorker.ready.then(sw => {
-    const drops = wishlist
-      .filter(w => w.dropDate)
-      .map(w => ({
-        id: w.id,
-        model: w.model,
-        brand: w.brand,
-        retail: fmt(w.retail) || '—',
-        dropTime: w.dropTime || '10:00',
-        dropTs: new Date(`${w.dropDate}T${w.dropTime||'10:00'}:00`).getTime()
-      }))
-      .filter(d => d.dropTs > Date.now());
-
-    sw.active && sw.active.postMessage({type:'SCHEDULE_DROPS', drops});
-  });
+async function removeDropFromFirestore(wId){
+  if(!fcmToken) return;
+  const ok = await initFirebase();
+  if(!ok) return;
+  try {
+    await _fbFirestore.deleteDoc(_fbFirestore.doc(_fbFirestore.inst, 'drops', `${fcmToken}_${wId}`));
+  } catch(e){ console.warn('Firestore delete:', e); }
 }
 
 function maybeAskNotif(){
   if(Notification.permission === 'default'){
     setTimeout(()=>{
-      if(document.getElementById('wishlistView').style.display !== 'none'){
+      if(document.getElementById('wishlistView').style.display !== 'none')
         requestNotifPermission();
-      }
     }, 2000);
   }
 }
 
-// Init on load
 if(notifGranted){
-  initFirebase();
-  scheduleDropNotifications();
+  initFirebase().then(ok => {
+    if(!ok || !fcmToken) return;
+    getFCMToken().then(t => {
+      if(t){ fcmToken = t; localStorage.setItem('fcm_token', t); scheduleDropNotifications(); }
+    }).catch(()=>{});
+  });
 }
 
 function editFromWishDet(id){
