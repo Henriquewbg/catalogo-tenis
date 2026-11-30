@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Vault · coleção de tênis · v5 -->
+<!-- Vault · coleção de tênis · v6 -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -42,8 +42,20 @@ body{background:#111;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Ari
 /* Tela ao tocar no tênis */
 .det{position:fixed;inset:0;background:#111;z-index:90;overflow-y:auto}
 .det-inner{max-width:390px;margin:0 auto}
-.det-hero{position:relative;aspect-ratio:1/1;background:#2a2a2a;display:flex;align-items:center;justify-content:center;font-size:80px}
-.det-hero img{width:100%;height:100%;object-fit:cover}
+.det-hero{position:relative;background:#2a2a2a;display:flex;align-items:center;justify-content:center;font-size:80px;min-height:120px}
+.det-hero.noimg{aspect-ratio:1/1}
+/* Imagem inteira, sem recorte, no formato original dela */
+.det-hero img{display:block;width:100%;height:auto;max-height:80vh;object-fit:contain}
+
+.status{display:inline-block;font-size:9px;letter-spacing:1.5px;font-weight:600;padding:3px 8px;border-radius:100px;margin-bottom:6px}
+.status.lancado{background:rgba(74,222,128,0.15);color:#4ade80}
+.status.prototipo{background:rgba(248,113,113,0.15);color:#f87171}
+.card .status{font-size:8px;padding:2px 7px;margin-bottom:5px}
+
+.st-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.st-opt{padding:13px;border-radius:12px;font-size:14px;font-weight:500;cursor:pointer;background:#2a2a2a;border:0.5px solid rgba(255,255,255,0.15);color:#888;font-family:inherit}
+.st-opt.lancado.on{background:rgba(74,222,128,0.15);border-color:#4ade80;color:#4ade80}
+.st-opt.prototipo.on{background:rgba(248,113,113,0.15);border-color:#f87171;color:#f87171}
 .det-back{position:absolute;top:16px;left:16px;width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,0.6);border:0.5px solid rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .det-back svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .det-body{padding:20px}
@@ -107,6 +119,12 @@ if (!data) {
 let modelFilter = 'Todos';
 let newestFirst = false;
 let pending = { photo: null, photo2: null };
+let pendingStatus = '';
+
+const STATUS = { lancado: 'LANÇADO', prototipo: 'PROTÓTIPO' };
+function statusHtml(s) {
+  return STATUS[s] ? `<div class="status ${s}">${STATUS[s]}</div>` : '';
+}
 
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(data)); return true; }
@@ -153,6 +171,7 @@ function render() {
       <div class="card" onclick="openDetail(${d.id})">
         <div class="card-img">${d.photo ? `<img src="${d.photo}" alt="">` : '👟'}</div>
         <div class="card-body">
+          ${statusHtml(d.status)}
           <div class="card-model">${esc(d.model)}</div>
           ${d.colorway ? `<div class="card-color">${esc(d.colorway)}</div>` : ''}
         </div>
@@ -177,13 +196,14 @@ function openDetail(id) {
   document.getElementById('detail').innerHTML = `
     <div class="det">
       <div class="det-inner">
-        <div class="det-hero">
+        <div class="det-hero ${img ? '' : 'noimg'}">
           ${img ? `<img src="${img}" alt="">` : '👟'}
           <div class="det-back" onclick="closeDetail()">
             <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
           </div>
         </div>
         <div class="det-body">
+          ${statusHtml(d.status)}
           <div class="det-model">${esc(d.model)}</div>
           <div class="det-color">${esc(d.colorway) || '&nbsp;'}</div>
           <button class="btn btn-save" onclick="openForm(${d.id})">Editar</button>
@@ -212,6 +232,7 @@ function refreshPicker(slot) {
 function openForm(id) {
   const d = data.find(x => x.id === id) || { id: null, model: '', colorway: '', photo: '', photo2: '' };
   pending = { photo: d.photo || null, photo2: d.photo2 || null };
+  pendingStatus = d.status || '';
   const slotHtml = slot => `
     <div>
       <div class="picker" id="pk-${slot}" onclick="document.getElementById('file-${slot}').click()">${pickerHtml(slot)}</div>
@@ -228,12 +249,25 @@ function openForm(id) {
           <div class="fg"><label>MODELO</label><input id="f-model" value="${esc(d.model)}" placeholder="Air Jordan 1 High OG" list="models"></div>
           <datalist id="models">${[...new Set(data.map(x => x.model))].map(m => `<option value="${esc(m)}">`).join('')}</datalist>
           <div class="fg"><label>COLORWAY</label><input id="f-color" value="${esc(d.colorway)}" placeholder="Chicago"></div>
+          <div class="fg"><label>STATUS</label>
+            <div class="st-opts">
+              <button class="st-opt lancado ${pendingStatus === 'lancado' ? 'on' : ''}" onclick="setStatus('lancado')">Lançado</button>
+              <button class="st-opt prototipo ${pendingStatus === 'prototipo' ? 'on' : ''}" onclick="setStatus('prototipo')">Protótipo</button>
+            </div>
+          </div>
           <button class="btn btn-save" onclick="saveItem(${d.id})">Salvar</button>
           <button class="btn btn-cancel" onclick="closeForm()">Cancelar</button>
           ${d.id ? `<button class="btn btn-del" onclick="deleteItem(${d.id}, this)">Excluir par</button>` : ''}
         </div>
       </div>
     </div>`;
+}
+
+// Tocar na opção já marcada desmarca
+function setStatus(s) {
+  pendingStatus = pendingStatus === s ? '' : s;
+  document.querySelectorAll('.st-opt').forEach(b =>
+    b.classList.toggle('on', b.classList.contains(pendingStatus)));
 }
 
 function closeForm() {
@@ -264,7 +298,8 @@ function saveItem(id) {
     model: document.getElementById('f-model').value.trim() || 'Sem nome',
     colorway: document.getElementById('f-color').value.trim(),
     photo: pending.photo || '',
-    photo2: pending.photo2 || ''
+    photo2: pending.photo2 || '',
+    status: pendingStatus
   };
   let item;
   if (id) { item = data.find(d => d.id === id); Object.assign(item, obj); }
