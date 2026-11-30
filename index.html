@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Vault · coleção de tênis · v7 -->
+<!-- Vault · coleção de tênis · v8 -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -257,8 +257,8 @@ function openDetail(id, fromEl) {
   const d = data.find(x => x.id === id);
   if (!d) return;
   openId = id;
-  // Primeiro a segunda foto; arrastando para o lado aparece a principal
-  const imgs = [d.photo2, d.photo].filter(Boolean);
+  // Primeiro a foto principal; arrastando para o lado aparece a segunda
+  const imgs = [d.photo, d.photo2].filter(Boolean);
   const slides = imgs.length
     ? imgs.map(src => `<div class="slide"><img src="${src}" alt=""></div>`).join('')
     : '<div class="slide noimg">👟</div>';
