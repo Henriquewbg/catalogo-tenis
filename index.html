@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Vault · coleção de tênis · v6 -->
+<!-- Vault · coleção de tênis · v7 -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -15,8 +15,9 @@ body{background:#111;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Ari
 .topbar-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
 .logo{font-size:13px;font-weight:500;letter-spacing:5px}
 .count{font-size:11px;color:#666;letter-spacing:1px;margin-left:10px}
+.actions{display:flex;gap:8px}
 .ib{width:38px;height:38px;border-radius:50%;border:0.5px solid rgba(255,255,255,0.2);background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer}
-.ib svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round}
+.ib svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 .srch{position:relative}
 .srch input{width:100%;padding:11px 16px 11px 40px;border-radius:100px;border:0.5px solid rgba(255,255,255,0.1);background:#2a2a2a;font-size:14px;color:#fff}
@@ -25,10 +26,14 @@ body{background:#111;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Ari
 
 .pills{display:flex;gap:6px;padding:12px 0 14px;overflow-x:auto;scrollbar-width:none}
 .pills::-webkit-scrollbar{display:none}
-.pill{padding:7px 16px;border-radius:100px;font-size:12px;font-weight:500;white-space:nowrap;cursor:pointer;border:0.5px solid rgba(255,255,255,0.2);color:#aaa;background:transparent;flex-shrink:0}
+.pill{padding:7px 14px;border-radius:100px;font-size:12px;font-weight:500;white-space:nowrap;cursor:pointer;border:0.5px solid rgba(255,255,255,0.2);color:#aaa;background:transparent;flex-shrink:0}
 .pill.on{background:#fff;color:#111;border-color:transparent}
+.pill.st-lancado.on{background:#4ade80;color:#0b2e17}
+.pill.st-prototipo.on{background:#f87171;color:#3b0d0d}
+.pill .n{opacity:0.6;margin-left:4px}
 .pill-sep{width:0.5px;background:rgba(255,255,255,0.15);margin:4px 2px;flex-shrink:0}
 
+/* Grade */
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 14px 24px}
 .card{background:#1a1a1a;border:0.5px solid rgba(255,255,255,0.08);border-radius:16px;overflow:hidden;cursor:pointer}
 .card:hover{border-color:rgba(255,255,255,0.25)}
@@ -37,31 +42,44 @@ body{background:#111;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Ari
 .card-body{padding:10px 12px 12px}
 .card-model{font-size:13px;font-weight:500;line-height:1.3}
 .card-color{font-size:11px;color:#888;margin-top:3px}
-.empty{text-align:center;padding:48px 24px;color:#555;font-size:14px;grid-column:span 2}
 
-/* Tela ao tocar no tênis */
-.det{position:fixed;inset:0;background:#111;z-index:90;overflow-y:auto}
-.det-inner{max-width:390px;margin:0 auto}
-.det-hero{position:relative;background:#2a2a2a;display:flex;align-items:center;justify-content:center;font-size:80px;min-height:120px}
-.det-hero.noimg{aspect-ratio:1/1}
-/* Imagem inteira, sem recorte, no formato original dela */
-.det-hero img{display:block;width:100%;height:auto;max-height:80vh;object-fit:contain}
+/* Lista */
+.list{display:flex;flex-direction:column;gap:8px;padding:14px 14px 24px}
+.row{display:flex;align-items:center;gap:12px;background:#1a1a1a;border:0.5px solid rgba(255,255,255,0.08);border-radius:14px;padding:10px;cursor:pointer}
+.row:hover{border-color:rgba(255,255,255,0.2)}
+.row-img{width:56px;height:56px;border-radius:10px;background:#2a2a2a;display:flex;align-items:center;justify-content:center;font-size:24px;overflow:hidden;flex-shrink:0}
+.row-img img{width:100%;height:100%;object-fit:cover}
+.row-info{flex:1;min-width:0}
+.row-model{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-color{font-size:12px;color:#888;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .status{margin:0;flex-shrink:0}
+
+.empty{text-align:center;padding:48px 24px;color:#555;font-size:14px;grid-column:span 2}
 
 .status{display:inline-block;font-size:9px;letter-spacing:1.5px;font-weight:600;padding:3px 8px;border-radius:100px;margin-bottom:6px}
 .status.lancado{background:rgba(74,222,128,0.15);color:#4ade80}
 .status.prototipo{background:rgba(248,113,113,0.15);color:#f87171}
 .card .status{font-size:8px;padding:2px 7px;margin-bottom:5px}
 
-.st-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.st-opt{padding:13px;border-radius:12px;font-size:14px;font-weight:500;cursor:pointer;background:#2a2a2a;border:0.5px solid rgba(255,255,255,0.15);color:#888;font-family:inherit}
-.st-opt.lancado.on{background:rgba(74,222,128,0.15);border-color:#4ade80;color:#4ade80}
-.st-opt.prototipo.on{background:rgba(248,113,113,0.15);border-color:#f87171;color:#f87171}
-.det-back{position:absolute;top:16px;left:16px;width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,0.6);border:0.5px solid rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;cursor:pointer}
+/* Tela do tênis */
+.det{position:fixed;inset:0;background:#111;z-index:90;overflow-y:auto;will-change:clip-path}
+.det-inner{max-width:390px;margin:0 auto;position:relative}
+.slides{display:flex;align-items:center;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;background:#2a2a2a}
+.slides::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:center;display:flex;align-items:center;justify-content:center}
+.slide img{display:block;width:100%;height:auto;max-height:80vh;object-fit:contain}
+.slide.noimg{aspect-ratio:1/1;font-size:80px}
+.dots{display:flex;justify-content:center;gap:6px;padding:12px 0 0}
+.dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,0.2);transition:background .2s,width .2s}
+.dot.on{background:#fff;width:16px;border-radius:3px}
+.det-back{position:absolute;top:16px;left:16px;width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,0.6);border:0.5px solid rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2}
 .det-back svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.det-body{padding:20px}
+.det-body{padding:20px;animation:rise .4s cubic-bezier(.2,.8,.2,1) both;animation-delay:.12s}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 .det-model{font-size:22px;font-weight:500;line-height:1.2}
 .det-color{font-size:14px;color:#888;margin:6px 0 20px}
 
+/* Formulário */
 .modal{position:fixed;inset:0;background:rgba(0,0,0,0.7);display:flex;align-items:flex-end;z-index:100}
 .sheet{background:#1a1a1a;border-radius:24px 24px 0 0;padding:10px 20px 32px;width:100%;max-width:390px;margin:0 auto;max-height:92vh;overflow-y:auto}
 .drag{width:36px;height:4px;border-radius:2px;background:rgba(255,255,255,0.15);margin:0 auto 22px}
@@ -77,7 +95,12 @@ body{background:#111;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Ari
 .picker .ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.45);color:#fff}
 .rm{background:none;border:none;color:#f87171;font-size:11px;margin-top:6px;cursor:pointer;width:100%}
 
-.btn{width:100%;padding:15px;border-radius:12px;font-size:15px;cursor:pointer;border:none}
+.st-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.st-opt{padding:13px;border-radius:12px;font-size:14px;font-weight:500;cursor:pointer;background:#2a2a2a;border:0.5px solid rgba(255,255,255,0.15);color:#888;font-family:inherit}
+.st-opt.lancado.on{background:rgba(74,222,128,0.15);border-color:#4ade80;color:#4ade80}
+.st-opt.prototipo.on{background:rgba(248,113,113,0.15);border-color:#f87171;color:#f87171}
+
+.btn{width:100%;padding:15px;border-radius:12px;font-size:15px;cursor:pointer;border:none;font-family:inherit}
 .btn-save{background:#fff;color:#111;font-weight:500;margin-top:6px}
 .btn-cancel{background:#2a2a2a;color:#aaa;border:0.5px solid rgba(255,255,255,0.15)}
 .btn-del{background:rgba(220,38,38,0.15);color:#f87171;font-size:14px}
@@ -90,9 +113,12 @@ body{background:#111;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Ari
   <div class="topbar">
     <div class="topbar-head">
       <div><span class="logo">VAULT</span><span class="count" id="count"></span></div>
-      <button class="ib" onclick="openForm()" aria-label="Adicionar par">
-        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-      </button>
+      <div class="actions">
+        <button class="ib" id="viewBtn" onclick="toggleView()" aria-label="Alternar lista ou grade"></button>
+        <button class="ib" onclick="openForm()" aria-label="Adicionar par">
+          <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+      </div>
     </div>
     <div class="srch">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -100,7 +126,7 @@ body{background:#111;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Ari
     </div>
     <div class="pills" id="pills"></div>
   </div>
-  <div class="grid" id="grid"></div>
+  <div id="items"></div>
   <div id="detail"></div>
   <div id="modal"></div>
 </div>
@@ -117,11 +143,17 @@ if (!data) {
 }
 
 let modelFilter = 'Todos';
+let statusFilter = '';
 let newestFirst = false;
+let view = localStorage.getItem('vault_view') || 'grid';
 let pending = { photo: null, photo2: null };
 let pendingStatus = '';
+let openId = null;
 
 const STATUS = { lancado: 'LANÇADO', prototipo: 'PROTÓTIPO' };
+const ICON_GRID = '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>';
+const ICON_LIST = '<svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>';
+
 function statusHtml(s) {
   return STATUS[s] ? `<div class="status ${s}">${STATUS[s]}</div>` : '';
 }
@@ -143,17 +175,25 @@ function esc(s) {
   return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
-/* ===== LISTA ===== */
+/* ===== LISTA / GRADE ===== */
 function render() {
   const models = [...new Set(data.map(d => d.model))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
   if (modelFilter !== 'Todos' && !models.includes(modelFilter)) modelFilter = 'Todos';
+  render.models = ['Todos', ...models];
+
+  const counts = { lancado: 0, prototipo: 0 };
+  data.forEach(d => { if (counts[d.status] !== undefined) counts[d.status]++; });
+  if (statusFilter && !counts[statusFilter]) statusFilter = '';
+
+  const statusPills = Object.keys(counts).filter(s => counts[s]).map(s =>
+    `<div class="pill st-${s} ${statusFilter === s ? 'on' : ''}" onclick="setStatusFilter('${s}')">${s === 'lancado' ? 'Lançados' : 'Protótipos'}<span class="n">${counts[s]}</span></div>`).join('');
 
   document.getElementById('pills').innerHTML =
     `<div class="pill ${newestFirst ? 'on' : ''}" onclick="toggleOrder()">Mais recentes</div><div class="pill-sep"></div>` +
-    ['Todos', ...models].map((m, i) =>
+    (statusPills ? statusPills + '<div class="pill-sep"></div>' : '') +
+    render.models.map((m, i) =>
       `<div class="pill ${m === modelFilter ? 'on' : ''}" onclick="setModel(${i})">${esc(m)}</div>`).join('');
   document.getElementById('pills').style.display = data.length > 1 ? 'flex' : 'none';
-  render.models = ['Todos', ...models];
 
   // Ordem de cadastro: mais antigo primeiro (o id é a data em que o par foi cadastrado)
   const ordered = [...data].sort((a, b) => a.id - b.id);
@@ -162,46 +202,77 @@ function render() {
   const q = document.getElementById('q').value.toLowerCase();
   const list = ordered.filter(d =>
     (modelFilter === 'Todos' || d.model === modelFilter) &&
+    (!statusFilter || d.status === statusFilter) &&
     `${d.model} ${d.colorway}`.toLowerCase().includes(q));
 
   document.getElementById('count').textContent = data.length ? `${data.length} PARES` : '';
-  document.getElementById('grid').innerHTML = list.length === 0
-    ? `<div class="empty">${data.length ? 'Nenhum tênis encontrado' : 'Sua coleção está vazia.<br>Toque no + para adicionar.'}</div>`
-    : list.map(d => `
-      <div class="card" onclick="openDetail(${d.id})">
-        <div class="card-img">${d.photo ? `<img src="${d.photo}" alt="">` : '👟'}</div>
+  document.getElementById('viewBtn').innerHTML = view === 'grid' ? ICON_LIST : ICON_GRID;
+
+  const thumb = d => d.photo ? `<img src="${d.photo}" alt="">` : '👟';
+  const box = document.getElementById('items');
+  box.className = view;
+
+  if (list.length === 0) {
+    box.innerHTML = `<div class="empty">${data.length ? 'Nenhum tênis encontrado' : 'Sua coleção está vazia.<br>Toque no + para adicionar.'}</div>`;
+  } else if (view === 'grid') {
+    box.innerHTML = list.map(d => `
+      <div class="card" data-id="${d.id}" onclick="openDetail(${d.id}, this.querySelector('.thumb'))">
+        <div class="card-img thumb">${thumb(d)}</div>
         <div class="card-body">
           ${statusHtml(d.status)}
           <div class="card-model">${esc(d.model)}</div>
           ${d.colorway ? `<div class="card-color">${esc(d.colorway)}</div>` : ''}
         </div>
       </div>`).join('');
+  } else {
+    box.innerHTML = list.map(d => `
+      <div class="row" data-id="${d.id}" onclick="openDetail(${d.id}, this.querySelector('.thumb'))">
+        <div class="row-img thumb">${thumb(d)}</div>
+        <div class="row-info">
+          <div class="row-model">${esc(d.model)}</div>
+          ${d.colorway ? `<div class="row-color">${esc(d.colorway)}</div>` : ''}
+        </div>
+        ${statusHtml(d.status)}
+      </div>`).join('');
+  }
 }
 
-function toggleOrder() {
-  newestFirst = !newestFirst;
+function toggleOrder() { newestFirst = !newestFirst; render(); }
+function setModel(i) { modelFilter = render.models[i]; render(); }
+function setStatusFilter(s) { statusFilter = statusFilter === s ? '' : s; render(); }
+function toggleView() {
+  view = view === 'grid' ? 'list' : 'grid';
+  try { localStorage.setItem('vault_view', view); } catch (e) {}
   render();
 }
 
-function setModel(i) {
-  modelFilter = render.models[i];
-  render();
+/* ===== TELA DO TÊNIS ===== */
+// Recorte que cobre só a foto do card (ponto de partida da animação)
+function clipFrom(el) {
+  const r = el.getBoundingClientRect();
+  return `inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px round 14px)`;
 }
 
-/* ===== TELA AO TOCAR (mostra a segunda imagem) ===== */
-function openDetail(id) {
+function openDetail(id, fromEl) {
   const d = data.find(x => x.id === id);
   if (!d) return;
-  const img = d.photo2 || d.photo;
+  openId = id;
+  // Primeiro a segunda foto; arrastando para o lado aparece a principal
+  const imgs = [d.photo2, d.photo].filter(Boolean);
+  const slides = imgs.length
+    ? imgs.map(src => `<div class="slide"><img src="${src}" alt=""></div>`).join('')
+    : '<div class="slide noimg">👟</div>';
+  const dots = imgs.length > 1
+    ? `<div class="dots">${imgs.map((_, i) => `<div class="dot ${i === 0 ? 'on' : ''}"></div>`).join('')}</div>` : '';
+
   document.getElementById('detail').innerHTML = `
-    <div class="det">
+    <div class="det" id="det">
       <div class="det-inner">
-        <div class="det-hero ${img ? '' : 'noimg'}">
-          ${img ? `<img src="${img}" alt="">` : '👟'}
-          <div class="det-back" onclick="closeDetail()">
-            <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
-          </div>
+        <div class="det-back" onclick="closeDetail()">
+          <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
         </div>
+        <div class="slides" id="slides" onscroll="updateDots(this)">${slides}</div>
+        ${dots}
         <div class="det-body">
           ${statusHtml(d.status)}
           <div class="det-model">${esc(d.model)}</div>
@@ -210,13 +281,34 @@ function openDetail(id) {
         </div>
       </div>
     </div>`;
+
+  if (fromEl) {
+    const det = document.getElementById('det');
+    det.style.clipPath = clipFrom(fromEl);
+    det.getBoundingClientRect();
+    det.style.transition = 'clip-path .38s cubic-bezier(.2,.8,.2,1)';
+    det.style.clipPath = 'inset(0px 0px 0px 0px round 0px)';
+  }
+}
+
+function updateDots(el) {
+  const i = Math.round(el.scrollLeft / el.clientWidth);
+  document.querySelectorAll('.dot').forEach((d, j) => d.classList.toggle('on', i === j));
 }
 
 function closeDetail() {
-  document.getElementById('detail').innerHTML = '';
+  const det = document.getElementById('det');
+  const target = document.querySelector(`[data-id="${openId}"] .thumb`);
+  openId = null;
+  if (!det) return;
+  const done = () => { document.getElementById('detail').innerHTML = ''; };
+  if (!target) return done();
+  det.style.transition = 'clip-path .3s cubic-bezier(.4,0,.2,1)';
+  det.style.clipPath = clipFrom(target);
+  setTimeout(done, 300);
 }
 
-/* ===== FORMULÁRIO DE EDITAR ===== */
+/* ===== FORMULÁRIO ===== */
 function pickerHtml(slot) {
   const label = slot === 'photo' ? 'FOTO PRINCIPAL' : 'SEGUNDA FOTO';
   return pending[slot]
@@ -230,7 +322,7 @@ function refreshPicker(slot) {
 }
 
 function openForm(id) {
-  const d = data.find(x => x.id === id) || { id: null, model: '', colorway: '', photo: '', photo2: '' };
+  const d = data.find(x => x.id === id) || { id: null, model: '', colorway: '', photo: '', photo2: '', status: '' };
   pending = { photo: d.photo || null, photo2: d.photo2 || null };
   pendingStatus = d.status || '';
   const slotHtml = slot => `
@@ -324,7 +416,8 @@ function deleteItem(id, btn) {
   data = data.filter(d => d.id !== id);
   save();
   closeForm();
-  closeDetail();
+  document.getElementById('detail').innerHTML = '';
+  openId = null;
   render();
 }
 
