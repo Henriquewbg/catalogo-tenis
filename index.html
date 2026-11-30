@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Vault · coleção de tênis · v4 -->
+<!-- Vault · coleção de tênis · v5 -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -27,6 +27,7 @@ body{background:#111;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Ari
 .pills::-webkit-scrollbar{display:none}
 .pill{padding:7px 16px;border-radius:100px;font-size:12px;font-weight:500;white-space:nowrap;cursor:pointer;border:0.5px solid rgba(255,255,255,0.2);color:#aaa;background:transparent;flex-shrink:0}
 .pill.on{background:#fff;color:#111;border-color:transparent}
+.pill-sep{width:0.5px;background:rgba(255,255,255,0.15);margin:4px 2px;flex-shrink:0}
 
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 14px 24px}
 .card{background:#1a1a1a;border:0.5px solid rgba(255,255,255,0.08);border-radius:16px;overflow:hidden;cursor:pointer}
@@ -104,6 +105,7 @@ if (!data) {
 }
 
 let modelFilter = 'Todos';
+let newestFirst = false;
 let pending = { photo: null, photo2: null };
 
 function save() {
@@ -128,13 +130,19 @@ function render() {
   const models = [...new Set(data.map(d => d.model))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
   if (modelFilter !== 'Todos' && !models.includes(modelFilter)) modelFilter = 'Todos';
 
-  document.getElementById('pills').innerHTML = ['Todos', ...models].map((m, i) =>
-    `<div class="pill ${m === modelFilter ? 'on' : ''}" onclick="setModel(${i})">${esc(m)}</div>`).join('');
-  document.getElementById('pills').style.display = models.length > 1 ? 'flex' : 'none';
+  document.getElementById('pills').innerHTML =
+    `<div class="pill ${newestFirst ? 'on' : ''}" onclick="toggleOrder()">Mais recentes</div><div class="pill-sep"></div>` +
+    ['Todos', ...models].map((m, i) =>
+      `<div class="pill ${m === modelFilter ? 'on' : ''}" onclick="setModel(${i})">${esc(m)}</div>`).join('');
+  document.getElementById('pills').style.display = data.length > 1 ? 'flex' : 'none';
   render.models = ['Todos', ...models];
 
+  // Ordem de cadastro: mais antigo primeiro (o id é a data em que o par foi cadastrado)
+  const ordered = [...data].sort((a, b) => a.id - b.id);
+  if (newestFirst) ordered.reverse();
+
   const q = document.getElementById('q').value.toLowerCase();
-  const list = data.filter(d =>
+  const list = ordered.filter(d =>
     (modelFilter === 'Todos' || d.model === modelFilter) &&
     `${d.model} ${d.colorway}`.toLowerCase().includes(q));
 
@@ -149,6 +157,11 @@ function render() {
           ${d.colorway ? `<div class="card-color">${esc(d.colorway)}</div>` : ''}
         </div>
       </div>`).join('');
+}
+
+function toggleOrder() {
+  newestFirst = !newestFirst;
+  render();
 }
 
 function setModel(i) {
@@ -255,7 +268,7 @@ function saveItem(id) {
   };
   let item;
   if (id) { item = data.find(d => d.id === id); Object.assign(item, obj); }
-  else { item = { id: Date.now(), ...obj }; data.unshift(item); }
+  else { item = { id: Date.now(), ...obj }; data.push(item); }
   if (!save()) return;
   closeForm();
   render();
