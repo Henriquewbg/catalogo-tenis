@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Vault · coleção de tênis · v8 -->
+<!-- Vault · coleção de tênis · v9 -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -105,6 +105,8 @@ body{background:#111;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Ari
 .btn-cancel{background:#2a2a2a;color:#aaa;border:0.5px solid rgba(255,255,255,0.15)}
 .btn-del{background:rgba(220,38,38,0.15);color:#f87171;font-size:14px}
 .btn-del[data-armed="1"]{background:#dc2626;color:#fff}
+.menu-txt{font-size:13px;color:#888;line-height:1.5;margin-bottom:6px}
+.btn-sec{background:#2a2a2a;color:#fff;border:0.5px solid rgba(255,255,255,0.15);font-weight:500}
 .toast{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);background:#fff;color:#111;padding:12px 18px;border-radius:12px;font-size:13px;z-index:200;max-width:340px;text-align:center}
 </style>
 </head>
@@ -114,6 +116,9 @@ body{background:#111;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Ari
     <div class="topbar-head">
       <div><span class="logo">VAULT</span><span class="count" id="count"></span></div>
       <div class="actions">
+        <button class="ib" onclick="openMenu()" aria-label="Exportar ou importar">
+          <svg viewBox="0 0 24 24"><path d="M12 3v12"/><polyline points="8 11 12 15 16 11"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        </button>
         <button class="ib" id="viewBtn" onclick="toggleView()" aria-label="Alternar lista ou grade"></button>
         <button class="ib" onclick="openForm()" aria-label="Adicionar par">
           <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -419,6 +424,85 @@ function deleteItem(id, btn) {
   document.getElementById('detail').innerHTML = '';
   openId = null;
   render();
+}
+
+/* ===== EXPORTAR / IMPORTAR ===== */
+function openMenu() {
+  document.getElementById('modal').innerHTML = `
+    <div class="modal" onclick="if(event.target===this)closeForm()">
+      <div class="sheet">
+        <div class="drag"></div>
+        <div class="sh-title">Passar a coleção para outro aparelho</div>
+        <div class="fl">
+          <div class="menu-txt">1. No aparelho atualizado, toque em <b>Exportar</b> e mande o arquivo para o outro (WhatsApp, e-mail, AirDrop, Drive...).<br>2. No outro aparelho, toque em <b>Importar</b> e escolha o arquivo.</div>
+          <button class="btn btn-save" onclick="exportData()">Exportar coleção (${data.length} pares)</button>
+          <button class="btn btn-sec" onclick="document.getElementById('importFile').click()">Importar coleção</button>
+          <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="readImport(event)">
+          <button class="btn btn-cancel" onclick="closeForm()">Fechar</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+async function exportData() {
+  const payload = JSON.stringify({ app: 'vault', version: 1, exportedAt: new Date().toISOString(), items: data });
+  const day = new Date().toISOString().slice(0, 10);
+  const file = new File([payload], `vault-${day}.json`, { type: 'application/json' });
+  // No celular abre o menu de compartilhar; no computador baixa o arquivo
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: 'Coleção Vault' }); return; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(file);
+  a.download = file.name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+
+let importItems = null;
+
+function readImport(e) {
+  const f = e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    let items;
+    try {
+      const j = JSON.parse(r.result);
+      items = Array.isArray(j) ? j : j.items;
+      if (!Array.isArray(items) || items.some(x => !x || typeof x.id !== 'number')) throw 0;
+    } catch (err) { toast('Esse arquivo não é uma coleção do Vault.'); return; }
+    importItems = items.map(x => ({
+      id: x.id, model: String(x.model || 'Sem nome'), colorway: String(x.colorway || ''),
+      photo: x.photo || '', photo2: x.photo2 || '', status: x.status || ''
+    }));
+    document.getElementById('modal').innerHTML = `
+      <div class="modal" onclick="if(event.target===this)closeForm()">
+        <div class="sheet">
+          <div class="drag"></div>
+          <div class="sh-title">Substituir a coleção?</div>
+          <div class="fl">
+            <div class="menu-txt">A coleção deste aparelho (${data.length} pares) vai ser trocada pela do arquivo (${importItems.length} pares).</div>
+            <button class="btn btn-save" onclick="confirmImport()">Substituir</button>
+            <button class="btn btn-cancel" onclick="closeForm()">Cancelar</button>
+          </div>
+        </div>
+      </div>`;
+  };
+  r.readAsText(f);
+}
+
+function confirmImport() {
+  const backup = data;
+  data = importItems;
+  importItems = null;
+  if (!save()) { data = backup; save(); return; }  // sem espaço: mantém a coleção antiga
+  closeForm();
+  modelFilter = 'Todos'; statusFilter = '';
+  render();
+  toast(`Coleção atualizada: ${data.length} pares.`);
 }
 
 render();
