@@ -1,4 +1,4 @@
-const CACHE = "vault-v10";
+const CACHE = "vault-v11";
 const ASSETS = ["./vault.html", "./manifest.json"];
 
 self.addEventListener('install', e => {
