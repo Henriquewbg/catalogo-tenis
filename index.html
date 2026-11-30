@@ -10,7 +10,7 @@
 body{background:#111;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;color:#fff}
 .app{max-width:390px;margin:0 auto;min-height:100vh}
 
-.topbar{background:#1a1a1a;padding:20px 18px 14px;border-bottom:0.5px solid rgba(255,255,255,0.08);position:sticky;top:0;z-index:10}
+.topbar{background:#1a1a1a;padding:20px 18px 0;border-bottom:0.5px solid rgba(255,255,255,0.08);position:sticky;top:0;z-index:10}
 .topbar-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
 .logo{font-size:13px;font-weight:500;letter-spacing:5px}
 .count{font-size:11px;color:#666;letter-spacing:1px;margin-left:10px}
@@ -22,6 +22,11 @@ body{background:#111;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Ari
 .srch input::placeholder{color:#666}
 .srch svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:16px;height:16px;stroke:#666;fill:none;stroke-width:2;stroke-linecap:round;pointer-events:none}
 
+.pills{display:flex;gap:6px;padding:12px 0 14px;overflow-x:auto;scrollbar-width:none}
+.pills::-webkit-scrollbar{display:none}
+.pill{padding:7px 16px;border-radius:100px;font-size:12px;font-weight:500;white-space:nowrap;cursor:pointer;border:0.5px solid rgba(255,255,255,0.2);color:#aaa;background:transparent;flex-shrink:0}
+.pill.on{background:#fff;color:#111;border-color:transparent}
+
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 14px 24px}
 .card{background:#1a1a1a;border:0.5px solid rgba(255,255,255,0.08);border-radius:16px;overflow:hidden;cursor:pointer}
 .card:hover{border-color:rgba(255,255,255,0.25)}
@@ -32,6 +37,17 @@ body{background:#111;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Ari
 .card-color{font-size:11px;color:#888;margin-top:3px}
 .empty{text-align:center;padding:48px 24px;color:#555;font-size:14px;grid-column:span 2}
 
+/* Tela ao tocar no tênis */
+.det{position:fixed;inset:0;background:#111;z-index:90;overflow-y:auto}
+.det-inner{max-width:390px;margin:0 auto}
+.det-hero{position:relative;aspect-ratio:1/1;background:#2a2a2a;display:flex;align-items:center;justify-content:center;font-size:80px}
+.det-hero img{width:100%;height:100%;object-fit:cover}
+.det-back{position:absolute;top:16px;left:16px;width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,0.6);border:0.5px solid rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.det-back svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.det-body{padding:20px}
+.det-model{font-size:22px;font-weight:500;line-height:1.2}
+.det-color{font-size:14px;color:#888;margin:6px 0 20px}
+
 .modal{position:fixed;inset:0;background:rgba(0,0,0,0.7);display:flex;align-items:flex-end;z-index:100}
 .sheet{background:#1a1a1a;border-radius:24px 24px 0 0;padding:10px 20px 32px;width:100%;max-width:390px;margin:0 auto;max-height:92vh;overflow-y:auto}
 .drag{width:36px;height:4px;border-radius:2px;background:rgba(255,255,255,0.15);margin:0 auto 22px}
@@ -41,14 +57,18 @@ body{background:#111;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Ari
 .fg input{width:100%;padding:13px 14px;border-radius:12px;border:0.5px solid rgba(255,255,255,0.15);background:#2a2a2a;font-size:15px;color:#fff;font-family:inherit}
 .fg input::placeholder{color:#555}
 
-.picker{width:100%;height:180px;border-radius:12px;border:0.5px dashed rgba(255,255,255,0.2);background:#2a2a2a;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;position:relative;color:#555;font-size:11px;letter-spacing:1px;font-weight:500}
+.pickers{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.picker{width:100%;height:140px;border-radius:12px;border:0.5px dashed rgba(255,255,255,0.2);background:#2a2a2a;display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer;overflow:hidden;position:relative;color:#555;font-size:10px;letter-spacing:1px;font-weight:500;padding:8px}
 .picker img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .picker .ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.45);color:#fff}
+.rm{background:none;border:none;color:#f87171;font-size:11px;margin-top:6px;cursor:pointer;width:100%}
 
 .btn{width:100%;padding:15px;border-radius:12px;font-size:15px;cursor:pointer;border:none}
 .btn-save{background:#fff;color:#111;font-weight:500;margin-top:6px}
 .btn-cancel{background:#2a2a2a;color:#aaa;border:0.5px solid rgba(255,255,255,0.15)}
 .btn-del{background:rgba(220,38,38,0.15);color:#f87171;font-size:14px}
+.btn-del[data-armed="1"]{background:#dc2626;color:#fff}
+.toast{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);background:#fff;color:#111;padding:12px 18px;border-radius:12px;font-size:13px;z-index:200;max-width:340px;text-align:center}
 </style>
 </head>
 <body>
@@ -64,8 +84,10 @@ body{background:#111;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Ari
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
       <input type="text" id="q" placeholder="Buscar modelo ou colorway..." oninput="render()">
     </div>
+    <div class="pills" id="pills"></div>
   </div>
   <div class="grid" id="grid"></div>
+  <div id="detail"></div>
   <div id="modal"></div>
 </div>
 
@@ -76,29 +98,50 @@ let data = JSON.parse(localStorage.getItem(KEY) || 'null');
 // Primeira vez: aproveita os pares da versão antiga (só modelo e foto)
 if (!data) {
   const old = JSON.parse(localStorage.getItem('vault4') || '[]');
-  data = old.filter(d => !d.sold).map(d => ({ id: d.id, model: d.model, colorway: '', photo: d.photo || '' }));
+  data = old.filter(d => !d.sold).map(d => ({ id: d.id, model: d.model, colorway: '', photo: d.photo || '', photo2: '' }));
   save();
 }
 
-let pendingPhoto = null;
+let modelFilter = 'Todos';
+let pending = { photo: null, photo2: null };
 
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify(data)); }
-  catch (e) { alert('Sem espaço para salvar. Tente remover algumas fotos.'); }
+  try { localStorage.setItem(KEY, JSON.stringify(data)); return true; }
+  catch (e) { toast('Sem espaço para salvar. Tente remover algumas fotos.'); return false; }
+}
+
+function toast(msg) {
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3500);
 }
 
 function esc(s) {
   return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
+/* ===== LISTA ===== */
 function render() {
+  const models = [...new Set(data.map(d => d.model))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  if (modelFilter !== 'Todos' && !models.includes(modelFilter)) modelFilter = 'Todos';
+
+  document.getElementById('pills').innerHTML = ['Todos', ...models].map((m, i) =>
+    `<div class="pill ${m === modelFilter ? 'on' : ''}" onclick="setModel(${i})">${esc(m)}</div>`).join('');
+  document.getElementById('pills').style.display = models.length > 1 ? 'flex' : 'none';
+  render.models = ['Todos', ...models];
+
   const q = document.getElementById('q').value.toLowerCase();
-  const list = data.filter(d => `${d.model} ${d.colorway}`.toLowerCase().includes(q));
+  const list = data.filter(d =>
+    (modelFilter === 'Todos' || d.model === modelFilter) &&
+    `${d.model} ${d.colorway}`.toLowerCase().includes(q));
+
   document.getElementById('count').textContent = data.length ? `${data.length} PARES` : '';
   document.getElementById('grid').innerHTML = list.length === 0
     ? `<div class="empty">${data.length ? 'Nenhum tênis encontrado' : 'Sua coleção está vazia.<br>Toque no + para adicionar.'}</div>`
     : list.map(d => `
-      <div class="card" onclick="openForm(${d.id})">
+      <div class="card" onclick="openDetail(${d.id})">
         <div class="card-img">${d.photo ? `<img src="${d.photo}" alt="">` : '👟'}</div>
         <div class="card-body">
           <div class="card-model">${esc(d.model)}</div>
@@ -107,28 +150,73 @@ function render() {
       </div>`).join('');
 }
 
-function pickerHtml() {
-  return pendingPhoto
-    ? `<img src="${pendingPhoto}" alt=""><div class="ov">TROCAR FOTO</div>`
-    : 'ADICIONAR FOTO';
+function setModel(i) {
+  modelFilter = render.models[i];
+  render();
+}
+
+/* ===== TELA AO TOCAR (mostra a segunda imagem) ===== */
+function openDetail(id) {
+  const d = data.find(x => x.id === id);
+  if (!d) return;
+  const img = d.photo2 || d.photo;
+  document.getElementById('detail').innerHTML = `
+    <div class="det">
+      <div class="det-inner">
+        <div class="det-hero">
+          ${img ? `<img src="${img}" alt="">` : '👟'}
+          <div class="det-back" onclick="closeDetail()">
+            <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+          </div>
+        </div>
+        <div class="det-body">
+          <div class="det-model">${esc(d.model)}</div>
+          <div class="det-color">${esc(d.colorway) || '&nbsp;'}</div>
+          <button class="btn btn-save" onclick="openForm(${d.id})">Editar</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function closeDetail() {
+  document.getElementById('detail').innerHTML = '';
+}
+
+/* ===== FORMULÁRIO DE EDITAR ===== */
+function pickerHtml(slot) {
+  const label = slot === 'photo' ? 'FOTO PRINCIPAL' : 'SEGUNDA FOTO';
+  return pending[slot]
+    ? `<img src="${pending[slot]}" alt=""><div class="ov">TROCAR</div>`
+    : label;
+}
+
+function refreshPicker(slot) {
+  document.getElementById('pk-' + slot).innerHTML = pickerHtml(slot);
+  document.getElementById('rm-' + slot).style.visibility = pending[slot] ? 'visible' : 'hidden';
 }
 
 function openForm(id) {
-  const d = data.find(x => x.id === id) || { id: null, model: '', colorway: '', photo: '' };
-  pendingPhoto = d.photo || null;
+  const d = data.find(x => x.id === id) || { id: null, model: '', colorway: '', photo: '', photo2: '' };
+  pending = { photo: d.photo || null, photo2: d.photo2 || null };
+  const slotHtml = slot => `
+    <div>
+      <div class="picker" id="pk-${slot}" onclick="document.getElementById('file-${slot}').click()">${pickerHtml(slot)}</div>
+      <input type="file" id="file-${slot}" accept="image/*" style="display:none" onchange="handlePhoto(event,'${slot}')">
+      <button class="rm" id="rm-${slot}" style="visibility:${pending[slot] ? 'visible' : 'hidden'}" onclick="pending['${slot}']=null;refreshPicker('${slot}')">Remover</button>
+    </div>`;
   document.getElementById('modal').innerHTML = `
     <div class="modal" onclick="if(event.target===this)closeForm()">
       <div class="sheet">
         <div class="drag"></div>
         <div class="sh-title">${d.id ? 'Editar par' : 'Novo par'}</div>
         <div class="fl">
-          <div class="picker" id="picker" onclick="document.getElementById('file').click()">${pickerHtml()}</div>
-          <input type="file" id="file" accept="image/*" style="display:none" onchange="handlePhoto(event)">
-          <div class="fg"><label>MODELO</label><input id="f-model" value="${esc(d.model)}" placeholder="Air Jordan 1 High OG"></div>
+          <div class="pickers">${slotHtml('photo')}${slotHtml('photo2')}</div>
+          <div class="fg"><label>MODELO</label><input id="f-model" value="${esc(d.model)}" placeholder="Air Jordan 1 High OG" list="models"></div>
+          <datalist id="models">${[...new Set(data.map(x => x.model))].map(m => `<option value="${esc(m)}">`).join('')}</datalist>
           <div class="fg"><label>COLORWAY</label><input id="f-color" value="${esc(d.colorway)}" placeholder="Chicago"></div>
           <button class="btn btn-save" onclick="saveItem(${d.id})">Salvar</button>
           <button class="btn btn-cancel" onclick="closeForm()">Cancelar</button>
-          ${d.id ? `<button class="btn btn-del" onclick="deleteItem(${d.id})">Excluir par</button>` : ''}
+          ${d.id ? `<button class="btn btn-del" onclick="deleteItem(${d.id}, this)">Excluir par</button>` : ''}
         </div>
       </div>
     </div>`;
@@ -136,11 +224,11 @@ function openForm(id) {
 
 function closeForm() {
   document.getElementById('modal').innerHTML = '';
-  pendingPhoto = null;
+  pending = { photo: null, photo2: null };
 }
 
 // Reduz a foto para no máximo 800px, para caber no armazenamento do navegador
-function handlePhoto(e) {
+function handlePhoto(e, slot) {
   const file = e.target.files[0];
   if (!file) return;
   const img = new Image();
@@ -150,9 +238,9 @@ function handlePhoto(e) {
     c.width = img.width * scale;
     c.height = img.height * scale;
     c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-    pendingPhoto = c.toDataURL('image/jpeg', 0.8);
+    pending[slot] = c.toDataURL('image/jpeg', 0.8);
     URL.revokeObjectURL(img.src);
-    document.getElementById('picker').innerHTML = pickerHtml();
+    refreshPicker(slot);
   };
   img.src = URL.createObjectURL(file);
 }
@@ -161,20 +249,33 @@ function saveItem(id) {
   const obj = {
     model: document.getElementById('f-model').value.trim() || 'Sem nome',
     colorway: document.getElementById('f-color').value.trim(),
-    photo: pendingPhoto || ''
+    photo: pending.photo || '',
+    photo2: pending.photo2 || ''
   };
-  if (id) Object.assign(data.find(d => d.id === id), obj);
-  else data.unshift({ id: Date.now(), ...obj });
-  save();
+  let item;
+  if (id) { item = data.find(d => d.id === id); Object.assign(item, obj); }
+  else { item = { id: Date.now(), ...obj }; data.unshift(item); }
+  if (!save()) return;
   closeForm();
   render();
+  // Se veio da tela do tênis, volta para ela já atualizada
+  if (document.getElementById('detail').innerHTML) openDetail(item.id);
 }
 
-function deleteItem(id) {
-  if (!confirm('Excluir este par?')) return;
+// Confirmação dentro do próprio botão: o primeiro toque pede confirmação, o segundo exclui
+function deleteItem(id, btn) {
+  if (btn.dataset.armed !== '1') {
+    btn.dataset.armed = '1';
+    btn.textContent = 'Toque de novo para excluir';
+    setTimeout(() => {
+      if (btn.isConnected) { btn.dataset.armed = ''; btn.textContent = 'Excluir par'; }
+    }, 3000);
+    return;
+  }
   data = data.filter(d => d.id !== id);
   save();
   closeForm();
+  closeDetail();
   render();
 }
 
