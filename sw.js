@@ -1,6 +1,6 @@
 // Vault — service worker
 // Mude a versão sempre que alterar o index.html
-const CACHE = "vault-v12";
+const CACHE = "vault-v13";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 // Guarda cada arquivo separadamente: se um faltar, os outros são guardados mesmo assim
