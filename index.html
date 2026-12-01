@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Vault · coleção de tênis · v12 -->
+<!-- Vault · coleção de tênis · v13 -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -99,6 +99,7 @@ body{background:#111;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Ari
 .st-opt{padding:13px;border-radius:12px;font-size:14px;font-weight:500;cursor:pointer;background:#2a2a2a;border:0.5px solid rgba(255,255,255,0.15);color:#888;font-family:inherit}
 .st-opt.lancado.on{background:rgba(74,222,128,0.15);border-color:#4ade80;color:#4ade80}
 .st-opt.prototipo.on{background:rgba(248,113,113,0.15);border-color:#f87171;color:#f87171}
+.hint{font-size:11px;color:#666;margin-top:6px;line-height:1.4}
 
 .btn{width:100%;padding:15px;border-radius:12px;font-size:15px;cursor:pointer;border:none;font-family:inherit}
 .btn-save{background:#fff;color:#111;font-weight:500;margin-top:6px}
@@ -157,6 +158,8 @@ if (!data) {
   save();
 }
 
+normalizeQueues();
+
 let modelFilter = 'Todos';
 let statusFilter = '';
 let newestFirst = false;
@@ -170,7 +173,8 @@ const STATUS = { lancado: 'LANÇADO', prototipo: 'PROTÓTIPO' };
 const ICON_GRID = '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>';
 const ICON_LIST = '<svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>';
 
-function statusHtml(s) {
+function statusHtml(s, order) {
+  if (s === 'prototipo' && order) return `<div class="status prototipo">PROTÓTIPO · ${order}º</div>`;
   return STATUS[s] ? `<div class="status ${s}">${STATUS[s]}</div>` : '';
 }
 
@@ -235,7 +239,7 @@ function render() {
       <div class="card" data-id="${d.id}" onclick="openDetail(${d.id}, this.querySelector('.thumb'))">
         <div class="card-img thumb">${thumb(d)}</div>
         <div class="card-body">
-          ${statusHtml(d.status)}
+          ${statusHtml(d.status, d.order)}
           <div class="card-model">${esc(d.model)}</div>
           ${d.colorway ? `<div class="card-color">${esc(d.colorway)}</div>` : ''}
         </div>
@@ -248,7 +252,7 @@ function render() {
           <div class="row-model">${esc(d.model)}</div>
           ${d.colorway ? `<div class="row-color">${esc(d.colorway)}</div>` : ''}
         </div>
-        ${statusHtml(d.status)}
+        ${statusHtml(d.status, d.order)}
       </div>`).join('');
   }
 }
@@ -290,7 +294,7 @@ function openDetail(id, fromEl) {
         <div class="slides" id="slides" onscroll="updateDots(this)">${slides}</div>
         ${dots}
         <div class="det-body">
-          ${statusHtml(d.status)}
+          ${statusHtml(d.status, d.order)}
           <div class="det-model">${esc(d.model)}</div>
           <div class="det-color">${esc(d.colorway) || '&nbsp;'}</div>
           <button class="btn btn-save" onclick="openForm(${d.id})">Editar</button>
@@ -322,6 +326,32 @@ function closeDetail() {
   det.style.transition = 'clip-path .3s cubic-bezier(.4,0,.2,1)';
   det.style.clipPath = clipFrom(target);
   setTimeout(done, 300);
+}
+
+/* ===== ORDEM DE LANÇAMENTO (fila por modelo, só protótipos) ===== */
+function queueOf(model, except) {
+  return data
+    .filter(x => x !== except && x.status === 'prototipo' && x.model === model)
+    .sort((a, b) => (a.order || 1e9) - (b.order || 1e9) || a.id - b.id);
+}
+
+// Renumera a fila de um modelo para 1, 2, 3... sem buracos
+function renumber(model) {
+  queueOf(model).forEach((x, i) => { x.order = i + 1; });
+}
+
+// Coloca o par na posição pedida; os que estavam dali para trás descem uma posição
+function placeInQueue(item, wanted) {
+  const q = queueOf(item.model, item);
+  const pos = wanted ? Math.min(Math.max(wanted, 1), q.length + 1) : q.length + 1;
+  q.splice(pos - 1, 0, item);
+  q.forEach((x, i) => { x.order = i + 1; });
+}
+
+// Garante que todo protótipo tem ordem e que quem não é protótipo não tem
+function normalizeQueues() {
+  data.forEach(x => { if (x.status !== 'prototipo') delete x.order; });
+  [...new Set(data.filter(x => x.status === 'prototipo').map(x => x.model))].forEach(renumber);
 }
 
 /* ===== FOTO EM TELA CHEIA ===== */
@@ -421,6 +451,11 @@ function openForm(id) {
               <button class="st-opt prototipo ${pendingStatus === 'prototipo' ? 'on' : ''}" onclick="setStatus('prototipo')">Protótipo</button>
             </div>
           </div>
+          <div class="fg" id="orderWrap" style="display:${pendingStatus === 'prototipo' ? 'block' : 'none'}">
+            <label>ORDEM DE LANÇAMENTO</label>
+            <input id="f-order" type="number" inputmode="numeric" min="1" value="${d.status === 'prototipo' && d.order ? d.order : ''}" placeholder="Vazio = último da fila">
+            <div class="hint">Posição na fila de lançamento deste modelo. Quando um protótipo é lançado, os de trás do mesmo modelo sobem uma posição.</div>
+          </div>
           <button class="btn btn-save" onclick="saveItem(${d.id})">Salvar</button>
           <button class="btn btn-cancel" onclick="closeForm()">Cancelar</button>
           ${d.id ? `<button class="btn btn-del" onclick="deleteItem(${d.id}, this)">Excluir par</button>` : ''}
@@ -434,6 +469,7 @@ function setStatus(s) {
   pendingStatus = pendingStatus === s ? '' : s;
   document.querySelectorAll('.st-opt').forEach(b =>
     b.classList.toggle('on', b.classList.contains(pendingStatus)));
+  document.getElementById('orderWrap').style.display = pendingStatus === 'prototipo' ? 'block' : 'none';
 }
 
 function closeForm() {
@@ -468,10 +504,23 @@ function saveItem(id) {
     photo3: pending.photo3 || '',
     status: pendingStatus
   };
-  let item;
-  if (id) { item = data.find(d => d.id === id); Object.assign(item, obj); }
+  const wanted = parseInt(document.getElementById('f-order').value, 10) || null;
+  const backup = JSON.stringify(data);
+  let item, old = null;
+  if (id) { item = data.find(d => d.id === id); old = { model: item.model, status: item.status, order: item.order }; Object.assign(item, obj); }
   else { item = { id: Date.now(), ...obj }; data.push(item); }
-  if (!save()) return;
+
+  if (item.status === 'prototipo') placeInQueue(item, wanted);
+  else delete item.order;
+  // Fecha o buraco na fila antiga (lançou, mudou de modelo ou deixou de ser protótipo)
+  if (old && old.status === 'prototipo') renumber(old.model);
+
+  if (!save()) { data = JSON.parse(backup); return; }
+  if (old && old.status === 'prototipo' && old.order && (item.status !== 'prototipo' || item.model !== old.model)) {
+    const next = queueOf(old.model)[0];
+    if (next && old.order === 1) toast(`${next.colorway || next.model} agora é o 1º da fila do ${old.model}.`);
+    else if (next) toast(`Fila do ${old.model} atualizada.`);
+  }
   closeForm();
   render();
   // Se veio da tela do tênis, volta para ela já atualizada
@@ -488,7 +537,9 @@ function deleteItem(id, btn) {
     }, 3000);
     return;
   }
+  const gone = data.find(d => d.id === id);
   data = data.filter(d => d.id !== id);
+  if (gone && gone.status === 'prototipo') renumber(gone.model);
   save();
   closeForm();
   document.getElementById('detail').innerHTML = '';
@@ -546,7 +597,7 @@ function readImport(e) {
     } catch (err) { toast('Esse arquivo não é uma coleção do Vault.'); return; }
     importItems = items.map(x => ({
       id: x.id, model: String(x.model || 'Sem nome'), colorway: String(x.colorway || ''),
-      photo: x.photo || '', photo2: x.photo2 || '', photo3: x.photo3 || '', status: x.status || ''
+      photo: x.photo || '', photo2: x.photo2 || '', photo3: x.photo3 || '', status: x.status || '', order: Number(x.order) || undefined
     }));
     document.getElementById('modal').innerHTML = `
       <div class="modal" onclick="if(event.target===this)closeForm()">
@@ -568,6 +619,7 @@ function confirmImport() {
   const backup = data;
   data = importItems;
   importItems = null;
+  normalizeQueues();
   if (!save()) { data = backup; save(); return; }  // sem espaço: mantém a coleção antiga
   closeForm();
   modelFilter = 'Todos'; statusFilter = '';
