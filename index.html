@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<!-- Vault · coleção de tênis · v11 -->
+<!-- Vault · coleção de tênis · v12 -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Vault</title>
 <link rel="manifest" href="manifest.json">
 <style>
@@ -67,7 +67,7 @@ body{background:#111;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Ari
 .slides{display:flex;align-items:center;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;background:#2a2a2a}
 .slides::-webkit-scrollbar{display:none}
 .slide{flex:0 0 100%;scroll-snap-align:center;display:flex;align-items:center;justify-content:center}
-.slide img{display:block;width:100%;height:auto;max-height:80vh;object-fit:contain}
+.slide img{cursor:zoom-in;display:block;width:100%;height:auto;max-height:80vh;object-fit:contain}
 .slide.noimg{aspect-ratio:1/1;font-size:80px}
 .dots{display:flex;justify-content:center;gap:6px;padding:12px 0 0}
 .dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,0.2);transition:background .2s,width .2s}
@@ -89,8 +89,8 @@ body{background:#111;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Ari
 .fg input{width:100%;padding:13px 14px;border-radius:12px;border:0.5px solid rgba(255,255,255,0.15);background:#2a2a2a;font-size:15px;color:#fff;font-family:inherit}
 .fg input::placeholder{color:#555}
 
-.pickers{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.picker{width:100%;height:140px;border-radius:12px;border:0.5px dashed rgba(255,255,255,0.2);background:#2a2a2a;display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer;overflow:hidden;position:relative;color:#555;font-size:10px;letter-spacing:1px;font-weight:500;padding:8px}
+.pickers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.picker{width:100%;height:110px;border-radius:12px;border:0.5px dashed rgba(255,255,255,0.2);background:#2a2a2a;display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer;overflow:hidden;position:relative;color:#555;font-size:10px;letter-spacing:1px;font-weight:500;padding:8px}
 .picker img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .picker .ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.45);color:#fff}
 .rm{background:none;border:none;color:#f87171;font-size:11px;margin-top:6px;cursor:pointer;width:100%}
@@ -107,6 +107,16 @@ body{background:#111;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Ari
 .btn-del[data-armed="1"]{background:#dc2626;color:#fff}
 .menu-txt{font-size:13px;color:#888;line-height:1.5;margin-bottom:6px}
 .btn-sec{background:#2a2a2a;color:#fff;border:0.5px solid rgba(255,255,255,0.15);font-weight:500}
+/* Foto em tela cheia */
+.viewer{position:fixed;inset:0;background:#000;z-index:150;animation:fadein .2s ease both}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.v-slides{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
+.v-slides::-webkit-scrollbar{display:none}
+.v-slide{flex:0 0 100%;height:100%;display:flex;align-items:center;justify-content:center;scroll-snap-align:center;scroll-snap-stop:always}
+.v-slide img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.v-close{position:absolute;top:calc(env(safe-area-inset-top) + 14px);right:calc(env(safe-area-inset-right) + 14px);width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,0.55);border:0.5px solid rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2}
+.v-close svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round}
+.v-count{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);font-size:12px;letter-spacing:1px;color:#fff;background:rgba(0,0,0,0.55);padding:5px 11px;border-radius:100px;z-index:2}
 .toast{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);background:#fff;color:#111;padding:12px 18px;border-radius:12px;font-size:13px;z-index:200;max-width:340px;text-align:center}
 </style>
 </head>
@@ -143,7 +153,7 @@ let data = JSON.parse(localStorage.getItem(KEY) || 'null');
 // Primeira vez: aproveita os pares da versão antiga (só modelo e foto)
 if (!data) {
   const old = JSON.parse(localStorage.getItem('vault4') || '[]');
-  data = old.filter(d => !d.sold).map(d => ({ id: d.id, model: d.model, colorway: '', photo: d.photo || '', photo2: '' }));
+  data = old.filter(d => !d.sold).map(d => ({ id: d.id, model: d.model, colorway: '', photo: d.photo || '', photo2: '', photo3: '' }));
   save();
 }
 
@@ -151,7 +161,8 @@ let modelFilter = 'Todos';
 let statusFilter = '';
 let newestFirst = false;
 let view = localStorage.getItem('vault_view') || 'grid';
-let pending = { photo: null, photo2: null };
+const SLOTS = ['photo', 'photo2', 'photo3'];
+let pending = { photo: null, photo2: null, photo3: null };
 let pendingStatus = '';
 let openId = null;
 
@@ -262,10 +273,10 @@ function openDetail(id, fromEl) {
   const d = data.find(x => x.id === id);
   if (!d) return;
   openId = id;
-  // Primeiro a foto principal; arrastando para o lado aparece a segunda
-  const imgs = [d.photo, d.photo2].filter(Boolean);
+  // Foto 1, 2 e 3 em sequência; tocar numa foto abre em tela cheia
+  const imgs = SLOTS.map(k => d[k]).filter(Boolean);
   const slides = imgs.length
-    ? imgs.map(src => `<div class="slide"><img src="${src}" alt=""></div>`).join('')
+    ? imgs.map((src, i) => `<div class="slide"><img src="${src}" alt="" onclick="openViewer(${i})"></div>`).join('')
     : '<div class="slide noimg">👟</div>';
   const dots = imgs.length > 1
     ? `<div class="dots">${imgs.map((_, i) => `<div class="dot ${i === 0 ? 'on' : ''}"></div>`).join('')}</div>` : '';
@@ -313,9 +324,67 @@ function closeDetail() {
   setTimeout(done, 300);
 }
 
+/* ===== FOTO EM TELA CHEIA ===== */
+let viewerIdx = 0;
+
+function openViewer(start) {
+  const d = data.find(x => x.id === openId);
+  if (!d) return;
+  const imgs = SLOTS.map(k => d[k]).filter(Boolean);
+  viewerIdx = start;
+  const v = document.createElement('div');
+  v.className = 'viewer';
+  v.id = 'viewer';
+  v.innerHTML = `
+    <div class="v-close" onclick="closeViewer()" aria-label="Fechar">
+      <svg viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+    </div>
+    <div class="v-slides" id="vSlides">${imgs.map(src => `<div class="v-slide"><img src="${src}" alt=""></div>`).join('')}</div>
+    ${imgs.length > 1 ? `<div class="v-count" id="vCount">${start + 1} / ${imgs.length}</div>` : ''}`;
+  document.body.appendChild(v);
+  const sl = document.getElementById('vSlides');
+  sl.scrollLeft = start * sl.clientWidth;
+  sl.addEventListener('scroll', () => {
+    viewerIdx = Math.round(sl.scrollLeft / sl.clientWidth);
+    const c = document.getElementById('vCount');
+    if (c) c.textContent = `${viewerIdx + 1} / ${imgs.length}`;
+  });
+  // Android: esconde as barras do sistema e libera a rotação só aqui.
+  // iPhone: o app já gira com o aparelho (o iPhone ignora a trava do manifest).
+  const el = document.documentElement;
+  if (el.requestFullscreen) {
+    el.requestFullscreen().then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('any')).catch(() => {});
+  }
+}
+
+function closeViewer() {
+  const v = document.getElementById('viewer');
+  if (v) v.remove();
+  try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+  if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+  // Volta a tela do tênis para a foto que estava aberta
+  const sl = document.getElementById('slides');
+  if (sl) { sl.scrollLeft = viewerIdx * sl.clientWidth; updateDots(sl); }
+}
+
+// Ao girar a tela, mantém a mesma foto aparecendo
+window.addEventListener('resize', () => {
+  const sl = document.getElementById('vSlides');
+  if (sl) sl.scrollLeft = viewerIdx * sl.clientWidth;
+});
+
+// Se sair da tela cheia pelo botão voltar do Android, fecha a foto também
+document.addEventListener('fullscreenchange', () => {
+  if (!document.fullscreenElement && document.getElementById('viewer')) closeViewer();
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && document.getElementById('viewer')) closeViewer();
+});
+
 /* ===== FORMULÁRIO ===== */
 function pickerHtml(slot) {
-  const label = slot === 'photo' ? 'FOTO PRINCIPAL' : 'SEGUNDA FOTO';
+  const label = { photo: 'FOTO 1 (CAPA)', photo2: 'FOTO 2', photo3: 'FOTO 3' }[slot];
   return pending[slot]
     ? `<img src="${pending[slot]}" alt=""><div class="ov">TROCAR</div>`
     : label;
@@ -327,8 +396,8 @@ function refreshPicker(slot) {
 }
 
 function openForm(id) {
-  const d = data.find(x => x.id === id) || { id: null, model: '', colorway: '', photo: '', photo2: '', status: '' };
-  pending = { photo: d.photo || null, photo2: d.photo2 || null };
+  const d = data.find(x => x.id === id) || { id: null, model: '', colorway: '', photo: '', photo2: '', photo3: '', status: '' };
+  pending = { photo: d.photo || null, photo2: d.photo2 || null, photo3: d.photo3 || null };
   pendingStatus = d.status || '';
   const slotHtml = slot => `
     <div>
@@ -342,7 +411,7 @@ function openForm(id) {
         <div class="drag"></div>
         <div class="sh-title">${d.id ? 'Editar par' : 'Novo par'}</div>
         <div class="fl">
-          <div class="pickers">${slotHtml('photo')}${slotHtml('photo2')}</div>
+          <div class="pickers">${SLOTS.map(slotHtml).join('')}</div>
           <div class="fg"><label>MODELO</label><input id="f-model" value="${esc(d.model)}" placeholder="Air Jordan 1 High OG" list="models"></div>
           <datalist id="models">${[...new Set(data.map(x => x.model))].map(m => `<option value="${esc(m)}">`).join('')}</datalist>
           <div class="fg"><label>COLORWAY</label><input id="f-color" value="${esc(d.colorway)}" placeholder="Chicago"></div>
@@ -369,7 +438,7 @@ function setStatus(s) {
 
 function closeForm() {
   document.getElementById('modal').innerHTML = '';
-  pending = { photo: null, photo2: null };
+  pending = { photo: null, photo2: null, photo3: null };
 }
 
 // Reduz a foto para no máximo 800px, para caber no armazenamento do navegador
@@ -396,6 +465,7 @@ function saveItem(id) {
     colorway: document.getElementById('f-color').value.trim(),
     photo: pending.photo || '',
     photo2: pending.photo2 || '',
+    photo3: pending.photo3 || '',
     status: pendingStatus
   };
   let item;
@@ -476,7 +546,7 @@ function readImport(e) {
     } catch (err) { toast('Esse arquivo não é uma coleção do Vault.'); return; }
     importItems = items.map(x => ({
       id: x.id, model: String(x.model || 'Sem nome'), colorway: String(x.colorway || ''),
-      photo: x.photo || '', photo2: x.photo2 || '', status: x.status || ''
+      photo: x.photo || '', photo2: x.photo2 || '', photo3: x.photo3 || '', status: x.status || ''
     }));
     document.getElementById('modal').innerHTML = `
       <div class="modal" onclick="if(event.target===this)closeForm()">
